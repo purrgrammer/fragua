@@ -229,7 +229,7 @@ If a schedule's workflow goes missing/unparseable at fire time, the dispatcher r
 
 ## 9. Anti-patterns
 
-- **Don't spam steer.** 5 aborts without progress halts the run with `reason:"abort_loop"`; usually `cancel` + re-enqueue with a better prompt is right.
+- **Don't spam steer.** 5 aborts without progress pauses the run (`fact.run_paused{reason:"abort_loop"}`, operator-resumable); usually `cancel` + re-enqueue with a better prompt is right.
 - **Don't write intents the user didn't ask for.** Steer / pause / cancel / unquarantine can lose work or change external state. Present evidence, let the user decide.
 - **Don't `accept` a commit-base run over a dirty tree.** Commit/stash local changes first, or it refuses with `dirty_tree`. (Dirty-base runs from `--dirty` land per path as unstaged changes and don't need a clean tree.)
 - **Don't `--checkout .` the checkout you are editing in unless you mean it.** Everything that changes there between the run's first start and its terminal snapshot is attributed to the run — including your own edits while it is paused — and the checkout is held until release.
