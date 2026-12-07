@@ -8,7 +8,7 @@ last-reviewed: 2026-09-17
 
 # Judge steps
 
-> **Status: built and exercised — awaiting review (PR #107).** Parser (`type: judge`,
+> **Status: shipped.** Parser (`type: judge`,
 > derived outputs, `decide:`, `for-each:` / `keep:`), validator (E047–E049,
 > W020/W021, fan-out admission), handler + `ctx.judge` client, the `judge` agent
 > tool, `typesafe` credential row, `judge_node` message row + web rendering
