@@ -134,7 +134,7 @@ Each verb appends an `intent.*` event the daemon folds on its next tick (~50ms);
 
 | Command | Intent | Post-condition |
 |---|---|---|
-| `fragua runs steer <id> "<text>"` | `intent.steering_requested` | Handler aborts (`cause:"steer"`); next dispatch sees the text in the thread. |
+| `fragua runs steer <id> "<text>"` | `intent.steering_requested` | Handler is not aborted: the text is injected into the running agent's steering queue (`fact.steering_applied`). If no handler is dispatched, or a pause/cancel arrives with it, the next dispatch sees the text instead. |
 | `fragua runs pause <id>` | `intent.pause_requested` | Handler aborts (`cause:"pause"`); → `paused` (`reason:"operator"`). |
 | `fragua runs cancel <id> [--reason <t>]` | `intent.cancel_requested` | Handler aborts; terminal `fact.run_terminated{status:"aborted"}`. No resume path. |
 | `fragua runs resume <id> [--note <t>]` | `intent.resume` | Any `paused_*` run → `queued`. |
@@ -151,7 +151,7 @@ The last four (`budget` / `max-retries` / `goal-gate` / `max-loops`) only raise 
 
 ### Steering
 
-Injects text into the next LLM call's thread; the current handler aborts losslessly and re-dispatches. Use small, specific nudges. After `fragua runs steer`, expect `fact.node_aborted { cause:"steer", intentSeq: <seq> }` → `fact.node_started` for the same node with `iteration` bumped. Long essays are the wrong tool — prefer `cancel` + a fresh run with a better prompt.
+Injects text into the running agent's steering queue without aborting the handler (a steer-only batch never trips the abort). Use small, specific nudges. After `fragua runs steer`, expect `fact.steering_applied { intentSeq: <seq>, disposition: "delivered" | "buffered", targets }`. `delivered` means the model saw the text. `buffered` means the agent had not registered yet. If a pause or cancel arrives in the same batch, the handler is aborted and the steer text is replayed from the fold on the next dispatch. Long essays are the wrong tool — prefer `cancel` + a fresh run with a better prompt.
 
 ### Pause / cancel
 
